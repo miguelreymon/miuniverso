@@ -1,0 +1,6 @@
+{
+  "name": "Mi Universo",
+  "description": "Tu espacio personal de bienestar, calendario, hábitos, labores y lecturas.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

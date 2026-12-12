@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carta del día · vista previa</title>
+<style>
+  :root{--bg:#E8DED0;--card:#FFFCF7;--soft:#F7F2EA;--line:#D8BFB0;--ink:#766052;--ink2:#9a8678;--accent:#B9826B;--wine:#8E3B46;--gold:#C9A24D;
+    --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  html{scroll-padding-top:env(safe-area-inset-top,0px)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a211d;--card:#3a2f2a;--soft:#2f2622;--line:#54443b;--ink:#EADFD2;--ink2:#bfae9f}}
+  :root[data-theme="dark"]{--bg:#2a211d;--card:#3a2f2a;--soft:#2f2622;--line:#54443b;--ink:#EADFD2;--ink2:#bfae9f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh}
+  #app{max-width:520px;margin:0 auto;padding:22px 18px 48px;text-align:center}
+  h1{font-family:var(--serif);font-weight:500;letter-spacing:.22em;text-transform:uppercase;font-size:1.6rem;margin:0;text-align:left}
+  .sub{margin:.2rem 0 18px;color:var(--ink2);text-align:left}
+  .stage{perspective:1200px;height:384px;display:flex;align-items:center;justify-content:center;position:relative}
+  .ghost{position:absolute;width:220px;height:360px;border-radius:16px;background:var(--accent);opacity:0;border:6px solid var(--card);box-shadow:0 6px 16px rgba(118,96,82,.25)}
+  .card3d{width:220px;height:360px;position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+  .card3d.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 26px rgba(118,96,82,.28);overflow:hidden}
+  .back{background:var(--accent);border:6px solid var(--card)}
+  .back svg{width:100%;height:100%;display:block}
+  .front{transform:rotateY(180deg);background:#F6EBD3;border:1px solid #5d4a3f}
+  .inner{position:absolute;inset:8px;display:flex;flex-direction:column;color:#5d4a3f}
+  .inner.inv{transform:rotate(180deg)}
+  .num{height:30px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);letter-spacing:.3em;font-size:1.05rem;font-weight:600}
+  .art{width:100%;height:auto;aspect-ratio:200/260;display:block;border:1.4px solid #5d4a3f;flex:none}
+  .nombre{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;line-height:1.15;padding:0 6px}
+  .card3d.tap{cursor:pointer}
+  .card3d.shuffle{animation:bar 1.2s ease-in-out}
+  @keyframes bar{0%{transform:rotate(0)}20%{transform:translateX(-26px) rotate(-6deg)}45%{transform:translateX(26px) rotate(6deg)}70%{transform:translateX(-14px) rotate(-3deg)}100%{transform:none}}
+  .ghost.g1.go{animation:g1 1.2s ease-in-out}.ghost.g2.go{animation:g2 1.2s ease-in-out}
+  @keyframes g1{0%,100%{opacity:0;transform:none}25%{opacity:1;transform:translateX(48px) rotate(7deg)}60%{opacity:1;transform:translateX(-40px) rotate(-6deg)}}
+  @keyframes g2{0%,100%{opacity:0;transform:none}25%{opacity:1;transform:translateX(-52px) rotate(-8deg)}60%{opacity:1;transform:translateX(44px) rotate(7deg)}}
+  .btn{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:13px 24px;font:inherit;font-weight:600;cursor:pointer;margin-top:18px}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .btn.ghostb{background:transparent;color:var(--accent);border:1px dashed var(--accent);font-weight:500;font-size:.85rem;padding:8px 14px;margin-top:26px}
+  .res{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:20px;text-align:left;box-shadow:0 6px 18px rgba(118,96,82,.12)}
+  .res h2{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:0}
+  .res .tag{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .res p{margin:8px 0 0;line-height:1.5}
+  .res .hoy{color:var(--ink2);font-size:.85rem}
+  .sw{display:inline-flex;gap:8px;align-items:center;margin-top:18px;font-size:.9rem;color:var(--ink2)}
+  .hist{margin-top:26px;text-align:left}
+  .hist h3{font-family:var(--serif);letter-spacing:.18em;text-transform:uppercase;font-weight:500;font-size:1.05rem;color:var(--ink2);margin:0 0 8px}
+  .hist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .hist li{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:.92rem}
+  .hist li span:last-child{color:var(--ink2)}
+  .nota{font-size:.8rem;color:var(--ink2);margin-top:22px;line-height:1.4}
+  @media (prefers-reduced-motion:reduce){.card3d{transition:none}.card3d.shuffle,.ghost.go{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Carta del día</h1>
+  <p class="sub" id="fecha"></p>
+
+  <div class="stage">
+    <div class="ghost g1" id="g1"></div><div class="ghost g2" id="g2"></div>
+    <div class="card3d" id="card">
+      <div class="face back" aria-hidden="true">
+        <svg viewBox="0 0 220 360"><g fill="none" stroke="#FFFCF7" stroke-opacity=".75" stroke-width="1.2">
+          <circle cx="110" cy="180" r="70"/><circle cx="110" cy="180" r="52"/><circle cx="110" cy="180" r="30"/>
+          <path d="M110 110 L120 170 L180 180 L120 190 L110 250 L100 190 L40 180 L100 170 Z"/>
+          <path d="M110 20 q10 20 0 40 q-10 -20 0 -40 M110 300 q10 20 0 40 q-10 -20 0 -40" />
+          <circle cx="110" cy="180" r="4" fill="#FFFCF7"/>
+        </g></svg>
+      </div>
+      <div class="face front"><div class="inner" id="inner"></div></div>
+    </div>
+  </div>
+
+  <button class="btn" id="btn">Sacar mi carta del día</button>
+  <div id="res"></div>
+  <label class="sw"><input type="checkbox" id="inv" checked> Permitir cartas invertidas</label>
+
+  <section class="hist" id="hist" hidden><h3>Mis cartas</h3><ul id="lista"></ul></section>
+
+  <button class="btn ghostb" id="otra">Probar otra vez (solo en esta vista previa)</button>
+  <p class="nota">Vista previa. Las ilustraciones son dibujos propios inspirados en la baraja clásica; en la app podrás usar en su lugar las imágenes de la Rider-Waite-Smith de 1909. Toca la carta o el botón para sacarla. Se saca una sola vez al día: si vuelves a abrirla, verás la misma. Cada carta puede salir derecha o invertida, al azar.</p>
+</div>
+
+<script>
+var CARTAS = [{"id": 1, "nombre": "El Loco", "grupo": "arcano mayor", "numero": 0, "derecha": "nuevos comienzos, espontaneidad, confiar en el salto", "invertida": "imprudencia, miedo a dar el paso", "imagen": "mayor-00-el-loco.webp"}, {"id": 2, "nombre": "El Mago", "grupo": "arcano mayor", "numero": 1, "derecha": "voluntad, recursos y acción con intención", "invertida": "dispersión, talento sin usar", "imagen": "mayor-01-el-mago.webp"}, {"id": 3, "nombre": "La Sacerdotisa", "grupo": "arcano mayor", "numero": 2, "derecha": "intuición, silencio y saber interior", "invertida": "ignorar la intuición, secretos", "imagen": "mayor-02-la-sacerdotisa.webp"}, {"id": 4, "nombre": "La Emperatriz", "grupo": "arcano mayor", "numero": 3, "derecha": "abundancia, cuidado y creatividad", "invertida": "descuido propio, bloqueo creativo", "imagen": "mayor-03-la-emperatriz.webp"}, {"id": 5, "nombre": "El Emperador", "grupo": "arcano mayor", "numero": 4, "derecha": "estructura, estabilidad y liderazgo", "invertida": "rigidez, exceso de control", "imagen": "mayor-04-el-emperador.webp"}, {"id": 6, "nombre": "El Hierofante", "grupo": "arcano mayor", "numero": 5, "derecha": "tradición, enseñanza y valores compartidos", "invertida": "cuestionar lo establecido, romper normas", "imagen": "mayor-05-el-hierofante.webp"}, {"id": 7, "nombre": "Los Enamorados", "grupo": "arcano mayor", "numero": 6, "derecha": "elegir desde el corazón, vínculo y armonía", "invertida": "dudas, valores que no coinciden", "imagen": "mayor-06-los-enamorados.webp"}, {"id": 8, "nombre": "El Carro", "grupo": "arcano mayor", "numero": 7, "derecha": "determinación, avance y disciplina", "invertida": "falta de rumbo, energía dispersa", "imagen": "mayor-07-el-carro.webp"}, {"id": 9, "nombre": "La Fuerza", "grupo": "arcano mayor", "numero": 8, "derecha": "valentía serena, paciencia y compasión", "invertida": "inseguridad, agotamiento", "imagen": "mayor-08-la-fuerza.webp"}, {"id": 10, "nombre": "El Ermitaño", "grupo": "arcano mayor", "numero": 9, "derecha": "introspección, búsqueda interior y pausa", "invertida": "aislamiento, evitar la reflexión", "imagen": "mayor-09-el-ermitano.webp"}, {"id": 11, "nombre": "La Rueda de la Fortuna", "grupo": "arcano mayor", "numero": 10, "derecha": "ciclos, cambio y oportunidad", "invertida": "resistencia al cambio, mala racha pasajera", "imagen": "mayor-10-la-rueda-de-la-fortuna.webp"}, {"id": 12, "nombre": "La Justicia", "grupo": "arcano mayor", "numero": 11, "derecha": "equilibrio, verdad y coherencia", "invertida": "injusticia, evadir responsabilidades", "imagen": "mayor-11-la-justicia.webp"}, {"id": 13, "nombre": "El Colgado", "grupo": "arcano mayor", "numero": 12, "derecha": "pausa, otra perspectiva y soltar", "invertida": "estancamiento, sacrificio inútil", "imagen": "mayor-12-el-colgado.webp"}, {"id": 14, "nombre": "La Muerte", "grupo": "arcano mayor", "numero": 13, "derecha": "final necesario, transformación y renovación", "invertida": "aferrarse, miedo a cambiar", "imagen": "mayor-13-la-muerte.webp"}, {"id": 15, "nombre": "La Templanza", "grupo": "arcano mayor", "numero": 14, "derecha": "equilibrio, calma y paciencia", "invertida": "exceso, desequilibrio", "imagen": "mayor-14-la-templanza.webp"}, {"id": 16, "nombre": "El Diablo", "grupo": "arcano mayor", "numero": 15, "derecha": "apegos y ataduras que se pueden soltar", "invertida": "liberación, romper cadenas", "imagen": "mayor-15-el-diablo.webp"}, {"id": 17, "nombre": "La Torre", "grupo": "arcano mayor", "numero": 16, "derecha": "ruptura repentina, verdad que sale a la luz, reconstrucción", "invertida": "evitar un cambio inevitable, miedo al derrumbe", "imagen": "mayor-16-la-torre.webp"}, {"id": 18, "nombre": "La Estrella", "grupo": "arcano mayor", "numero": 17, "derecha": "esperanza, sanación e inspiración", "invertida": "desánimo, desconexión", "imagen": "mayor-17-la-estrella.webp"}, {"id": 19, "nombre": "La Luna", "grupo": "arcano mayor", "numero": 18, "derecha": "intuición, sueños e incertidumbre", "invertida": "la claridad llega, la confusión se disipa", "imagen": "mayor-18-la-luna.webp"}, {"id": 20, "nombre": "El Sol", "grupo": "arcano mayor", "numero": 19, "derecha": "alegría, vitalidad y éxito", "invertida": "alegría apagada, optimismo excesivo", "imagen": "mayor-19-el-sol.webp"}, {"id": 21, "nombre": "El Juicio", "grupo": "arcano mayor", "numero": 20, "derecha": "despertar, llamada interior y balance", "invertida": "autocrítica, dudas sobre tu llamada", "imagen": "mayor-20-el-juicio.webp"}, {"id": 22, "nombre": "El Mundo", "grupo": "arcano mayor", "numero": 21, "derecha": "plenitud, cierre de ciclo y logro", "invertida": "cierre pendiente, falta de conclusión", "imagen": "mayor-21-el-mundo.webp"}, {"id": 23, "nombre": "As de Bastos", "grupo": "bastos", "numero": 1, "derecha": "chispa creativa y energía nueva", "invertida": "ganas bloqueadas", "imagen": "bastos-01-as.webp"}, {"id": 24, "nombre": "Dos de Bastos", "grupo": "bastos", "numero": 2, "derecha": "planificar y decidir el rumbo", "invertida": "miedo a salir de lo conocido", "imagen": "bastos-02-dos.webp"}, {"id": 25, "nombre": "Tres de Bastos", "grupo": "bastos", "numero": 3, "derecha": "expansión, mirar al horizonte", "invertida": "retrasos, falta de visión", "imagen": "bastos-03-tres.webp"}, {"id": 26, "nombre": "Cuatro de Bastos", "grupo": "bastos", "numero": 4, "derecha": "celebración, hogar y estabilidad", "invertida": "tensión en casa, inestabilidad", "imagen": "bastos-04-cuatro.webp"}, {"id": 27, "nombre": "Cinco de Bastos", "grupo": "bastos", "numero": 5, "derecha": "competencia, roces y retos", "invertida": "evitar el conflicto, tensión interna", "imagen": "bastos-05-cinco.webp"}, {"id": 28, "nombre": "Seis de Bastos", "grupo": "bastos", "numero": 6, "derecha": "reconocimiento y victoria", "invertida": "falta de reconocimiento, ego", "imagen": "bastos-06-seis.webp"}, {"id": 29, "nombre": "Siete de Bastos", "grupo": "bastos", "numero": 7, "derecha": "defender tu posición y perseverar", "invertida": "agotamiento, ceder terreno", "imagen": "bastos-07-siete.webp"}, {"id": 30, "nombre": "Ocho de Bastos", "grupo": "bastos", "numero": 8, "derecha": "movimiento rápido y noticias", "invertida": "retrasos, prisas", "imagen": "bastos-08-ocho.webp"}, {"id": 31, "nombre": "Nueve de Bastos", "grupo": "bastos", "numero": 9, "derecha": "resistencia, cansancio, casi llegas", "invertida": "agotamiento extremo, rendirse", "imagen": "bastos-09-nueve.webp"}, {"id": 32, "nombre": "Diez de Bastos", "grupo": "bastos", "numero": 10, "derecha": "carga y exceso de responsabilidades", "invertida": "delegar, soltar peso", "imagen": "bastos-10-diez.webp"}, {"id": 33, "nombre": "Sota de Bastos", "grupo": "bastos", "numero": 11, "derecha": "curiosidad y mensaje entusiasta", "invertida": "entusiasmo sin rumbo", "imagen": "bastos-11-sota.webp"}, {"id": 34, "nombre": "Caballero de Bastos", "grupo": "bastos", "numero": 12, "derecha": "acción impulsiva y pasión", "invertida": "prisa, impaciencia", "imagen": "bastos-12-caballero.webp"}, {"id": 35, "nombre": "Reina de Bastos", "grupo": "bastos", "numero": 13, "derecha": "carisma, calidez y seguridad", "invertida": "celos, inseguridad", "imagen": "bastos-13-reina.webp"}, {"id": 36, "nombre": "Rey de Bastos", "grupo": "bastos", "numero": 14, "derecha": "liderazgo, visión e inspiración", "invertida": "autoritarismo, impulsividad", "imagen": "bastos-14-rey.webp"}, {"id": 37, "nombre": "As de Copas", "grupo": "copas", "numero": 1, "derecha": "un sentimiento nuevo, corazón abierto", "invertida": "emociones reprimidas", "imagen": "copas-01-as.webp"}, {"id": 38, "nombre": "Dos de Copas", "grupo": "copas", "numero": 2, "derecha": "conexión y reciprocidad", "invertida": "desequilibrio en un vínculo", "imagen": "copas-02-dos.webp"}, {"id": 39, "nombre": "Tres de Copas", "grupo": "copas", "numero": 3, "derecha": "celebración y amistad", "invertida": "exceso, aislamiento", "imagen": "copas-03-tres.webp"}, {"id": 40, "nombre": "Cuatro de Copas", "grupo": "copas", "numero": 4, "derecha": "apatía, momento de replantear", "invertida": "nueva motivación", "imagen": "copas-04-cuatro.webp"}, {"id": 41, "nombre": "Cinco de Copas", "grupo": "copas", "numero": 5, "derecha": "pérdida y duelo, pero queda lo que sí tienes", "invertida": "aceptación, seguir adelante", "imagen": "copas-05-cinco.webp"}, {"id": 42, "nombre": "Seis de Copas", "grupo": "copas", "numero": 6, "derecha": "nostalgia y ternura", "invertida": "vivir en el pasado", "imagen": "copas-06-seis.webp"}, {"id": 43, "nombre": "Siete de Copas", "grupo": "copas", "numero": 7, "derecha": "muchas opciones, fantasía, elegir con claridad", "invertida": "claridad, decisión", "imagen": "copas-07-siete.webp"}, {"id": 44, "nombre": "Ocho de Copas", "grupo": "copas", "numero": 8, "derecha": "dejar atrás para buscar algo más profundo", "invertida": "miedo a marcharse, estancamiento", "imagen": "copas-08-ocho.webp"}, {"id": 45, "nombre": "Nueve de Copas", "grupo": "copas", "numero": 9, "derecha": "deseo cumplido y satisfacción", "invertida": "insatisfacción, vanidad", "imagen": "copas-09-nueve.webp"}, {"id": 46, "nombre": "Diez de Copas", "grupo": "copas", "numero": 10, "derecha": "armonía, plenitud emocional y familia", "invertida": "desacuerdos en casa, ideal roto", "imagen": "copas-10-diez.webp"}, {"id": 47, "nombre": "Sota de Copas", "grupo": "copas", "numero": 11, "derecha": "mensaje sensible e intuición", "invertida": "inmadurez emocional", "imagen": "copas-11-sota.webp"}, {"id": 48, "nombre": "Caballero de Copas", "grupo": "copas", "numero": 12, "derecha": "romanticismo y propuesta", "invertida": "promesas vacías, ensoñación", "imagen": "copas-12-caballero.webp"}, {"id": 49, "nombre": "Reina de Copas", "grupo": "copas", "numero": 13, "derecha": "empatía, intuición y compasión", "invertida": "dependencia emocional", "imagen": "copas-13-reina.webp"}, {"id": 50, "nombre": "Rey de Copas", "grupo": "copas", "numero": 14, "derecha": "equilibrio emocional y calma", "invertida": "manipulación, emociones reprimidas", "imagen": "copas-14-rey.webp"}, {"id": 51, "nombre": "As de Espadas", "grupo": "espadas", "numero": 1, "derecha": "claridad mental y verdad", "invertida": "confusión, juicio nublado", "imagen": "espadas-01-as.webp"}, {"id": 52, "nombre": "Dos de Espadas", "grupo": "espadas", "numero": 2, "derecha": "indecisión, equilibrio tenso", "invertida": "decisión inevitable", "imagen": "espadas-02-dos.webp"}, {"id": 53, "nombre": "Tres de Espadas", "grupo": "espadas", "numero": 3, "derecha": "dolor y desengaño", "invertida": "recuperación, perdón", "imagen": "espadas-03-tres.webp"}, {"id": 54, "nombre": "Cuatro de Espadas", "grupo": "espadas", "numero": 4, "derecha": "descanso y pausa", "invertida": "agotamiento, no parar", "imagen": "espadas-04-cuatro.webp"}, {"id": 55, "nombre": "Cinco de Espadas", "grupo": "espadas", "numero": 5, "derecha": "conflicto, una victoria vacía", "invertida": "reconciliación, arrepentimiento", "imagen": "espadas-05-cinco.webp"}, {"id": 56, "nombre": "Seis de Espadas", "grupo": "espadas", "numero": 6, "derecha": "transición, calma tras la tormenta", "invertida": "resistencia al cambio", "imagen": "espadas-06-seis.webp"}, {"id": 57, "nombre": "Siete de Espadas", "grupo": "espadas", "numero": 7, "derecha": "estrategia, cautela y discreción", "invertida": "confesar, escuchar la conciencia", "imagen": "espadas-07-siete.webp"}, {"id": 58, "nombre": "Ocho de Espadas", "grupo": "espadas", "numero": 8, "derecha": "sensación de bloqueo y pensamientos que limitan", "invertida": "liberación, nueva perspectiva", "imagen": "espadas-08-ocho.webp"}, {"id": 59, "nombre": "Nueve de Espadas", "grupo": "espadas", "numero": 9, "derecha": "ansiedad y preocupaciones nocturnas", "invertida": "esperanza, pedir ayuda", "imagen": "espadas-09-nueve.webp"}, {"id": 60, "nombre": "Diez de Espadas", "grupo": "espadas", "numero": 10, "derecha": "un final doloroso, tocar fondo para renacer", "invertida": "recuperación, lo peor pasa", "imagen": "espadas-10-diez.webp"}, {"id": 61, "nombre": "Sota de Espadas", "grupo": "espadas", "numero": 11, "derecha": "curiosidad e ideas nuevas", "invertida": "palabras hirientes, dispersión", "imagen": "espadas-11-sota.webp"}, {"id": 62, "nombre": "Caballero de Espadas", "grupo": "espadas", "numero": 12, "derecha": "acción decidida y mente rápida", "invertida": "impulsividad, discusiones", "imagen": "espadas-12-caballero.webp"}, {"id": 63, "nombre": "Reina de Espadas", "grupo": "espadas", "numero": 13, "derecha": "lucidez, honestidad y límites claros", "invertida": "frialdad, dureza", "imagen": "espadas-13-reina.webp"}, {"id": 64, "nombre": "Rey de Espadas", "grupo": "espadas", "numero": 14, "derecha": "autoridad, razón y justicia", "invertida": "rigidez, abuso de autoridad", "imagen": "espadas-14-rey.webp"}, {"id": 65, "nombre": "As de Oros", "grupo": "oros", "numero": 1, "derecha": "una oportunidad material, una semilla", "invertida": "oportunidad perdida", "imagen": "oros-01-as.webp"}, {"id": 66, "nombre": "Dos de Oros", "grupo": "oros", "numero": 2, "derecha": "equilibrar y adaptarse", "invertida": "desorden, sobrecarga", "imagen": "oros-02-dos.webp"}, {"id": 67, "nombre": "Tres de Oros", "grupo": "oros", "numero": 3, "derecha": "trabajo en equipo y aprendizaje", "invertida": "falta de cooperación", "imagen": "oros-03-tres.webp"}, {"id": 68, "nombre": "Cuatro de Oros", "grupo": "oros", "numero": 4, "derecha": "seguridad, ahorro, aferrarse", "invertida": "generosidad, soltar el control", "imagen": "oros-04-cuatro.webp"}, {"id": 69, "nombre": "Cinco de Oros", "grupo": "oros", "numero": 5, "derecha": "carencia, dificultad, pedir ayuda", "invertida": "mejora, recuperación", "imagen": "oros-05-cinco.webp"}, {"id": 70, "nombre": "Seis de Oros", "grupo": "oros", "numero": 6, "derecha": "dar y recibir, generosidad", "invertida": "desequilibrio, deudas", "imagen": "oros-06-seis.webp"}, {"id": 71, "nombre": "Siete de Oros", "grupo": "oros", "numero": 7, "derecha": "paciencia y evaluar el esfuerzo", "invertida": "frustración, impaciencia", "imagen": "oros-07-siete.webp"}, {"id": 72, "nombre": "Ocho de Oros", "grupo": "oros", "numero": 8, "derecha": "oficio, práctica y dedicación", "invertida": "perfeccionismo, rutina vacía", "imagen": "oros-08-ocho.webp"}, {"id": 73, "nombre": "Nueve de Oros", "grupo": "oros", "numero": 9, "derecha": "independencia y disfrute del esfuerzo", "invertida": "exceso de trabajo, dependencia", "imagen": "oros-09-nueve.webp"}, {"id": 74, "nombre": "Diez de Oros", "grupo": "oros", "numero": 10, "derecha": "legado y estabilidad familiar", "invertida": "inestabilidad, conflictos familiares", "imagen": "oros-10-diez.webp"}, {"id": 75, "nombre": "Sota de Oros", "grupo": "oros", "numero": 11, "derecha": "estudio y oportunidad práctica", "invertida": "falta de enfoque", "imagen": "oros-11-sota.webp"}, {"id": 76, "nombre": "Caballero de Oros", "grupo": "oros", "numero": 12, "derecha": "constancia y fiabilidad", "invertida": "estancamiento, pereza", "imagen": "oros-12-caballero.webp"}, {"id": 77, "nombre": "Reina de Oros", "grupo": "oros", "numero": 13, "derecha": "cuidado, abundancia y practicidad", "invertida": "descuidarse, materialismo", "imagen": "oros-13-reina.webp"}, {"id": 78, "nombre": "Rey de Oros", "grupo": "oros", "numero": 14, "derecha": "prosperidad, estabilidad y seguridad", "invertida": "avaricia, exceso de materialismo", "imagen": "oros-14-rey.webp"}];
+var ROMANOS = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+var MEMO = {};
+function lee(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return MEMO[k] || null; } }
+function guarda(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ MEMO[k] = v; } }
+function borra(k){ try { localStorage.removeItem(k); } catch(e){ delete MEMO[k]; } }
+
+function hoy(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmt(iso){
+  var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var p=iso.split('-'); return (+p[2])+' de '+M[+p[1]-1];
+}
+function aleatorio(n){
+  if (window.crypto && crypto.getRandomValues){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+  return Math.floor(Math.random()*n);
+}
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+/* ===== Ilustraciones vectoriales de las 78 cartas (estilo plano con línea de tinta) ===== */
+var INK = '#5d4a3f';
+var P = { skin:'#EBCBB0', cream:'#FFF6E4', gold:'#E2B94F', red:'#B5524A', terra:'#C98466', olive:'#9AA27F', blue:'#7C9CBF', rose:'#E3A6B1', lila:'#B9A3D3',
+  night:'#33395A', white:'#FFFDF8', green:'#7E9468', brown:'#8C6B55', gray:'#B9B2AA', dgray:'#6E6A66', sky:'#F3E3A9', water:'#9FB7C9', black:'#2F2F3F', orange:'#D98A3D' };
+function S(fill,w){ return ' fill="'+fill+'" stroke="'+INK+'" stroke-width="'+(w||1.3)+'" stroke-linejoin="round" stroke-linecap="round"'; }
+function circ(x,y,r,f,w){ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"'+S(f,w)+'/>'; }
+function rect(x,y,w,h,f,rx){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(rx||0)+'"'+S(f)+'/>'; }
+function poly(pts,f){ return '<path d="M'+pts.map(function(p){return p[0]+' '+p[1];}).join(' L')+' Z"'+S(f)+'/>'; }
+function pth(d,f,w){ return '<path d="'+d+'"'+S(f||'none',w)+'/>'; }
+function ell(x,y,rx,ry,f){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"'+S(f)+'/>'; }
+function lin(x1,y1,x2,y2,w,c){ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||INK)+'" stroke-width="'+(w||1.3)+'" stroke-linecap="round"/>'; }
+function arm(x1,y1,x2,y2,col){ return lin(x1,y1,x2,y2,5,INK)+lin(x1,y1,x2,y2,3,col); }
+function star(x,y,r,f,n){ n=n||5; var pts=[]; for(var i=0;i<n*2;i++){ var a=-Math.PI/2+i*Math.PI/n, rr=i%2?r*0.42:r; pts.push([+(x+rr*Math.cos(a)).toFixed(1),+(y+rr*Math.sin(a)).toFixed(1)]); } return poly(pts,f||P.gold); }
+function sunG(x,y,r,f){ var s=''; for(var i=0;i<12;i++){ var a=i*Math.PI/6; s+=poly([[x+(r+2)*Math.cos(a-.12),y+(r+2)*Math.sin(a-.12)],[x+(r+14)*Math.cos(a),y+(r+14)*Math.sin(a)],[x+(r+2)*Math.cos(a+.12),y+(r+2)*Math.sin(a+.12)]],P.orange); } return s+circ(x,y,r,f||P.gold); }
+function cloud(x,y,s){ s=s||1; return ell(x,y,26*s,9*s,P.white)+ell(x-14*s,y-6*s,14*s,10*s,P.white)+ell(x+10*s,y-9*s,16*s,11*s,P.white); }
+function crown(x,y,w){ return pth('M'+(x-w/2)+' '+y+' L'+(x-w/2)+' '+(y-w*0.45)+' L'+(x-w/4)+' '+(y-w*0.2)+' L'+x+' '+(y-w*0.55)+' L'+(x+w/4)+' '+(y-w*0.2)+' L'+(x+w/2)+' '+(y-w*0.45)+' L'+(x+w/2)+' '+y+' Z',P.gold); }
+function man(x,y,h,robe,o){ o=o||{}; var hr=h*0.1, hy=y-h+hr, bt=hy+hr*1.1, s='';
+  s+=pth('M'+(x-h*0.13)+' '+bt+' L'+(x+h*0.13)+' '+bt+' L'+(x+h*0.21)+' '+y+' L'+(x-h*0.21)+' '+y+' Z',robe);
+  if(o.belt) s+=lin(x-h*0.13,bt+h*0.3,x+h*0.13,bt+h*0.3,2,o.belt);
+  s+=circ(x,hy,hr,o.skin||P.skin);
+  if(o.hair) s+=pth('M'+(x-hr)+' '+hy+' Q'+x+' '+(hy-hr*1.9)+' '+(x+hr)+' '+hy+' L'+(x+hr*1.1)+' '+(hy+hr*2.2)+' L'+(x-hr*1.1)+' '+(hy+hr*2.2)+' Z',o.hair);
+  if(o.hat) s+=pth('M'+(x-hr*1.4)+' '+(hy-hr*0.3)+' Q'+x+' '+(hy-hr*2.6)+' '+(x+hr*1.4)+' '+(hy-hr*0.3)+' Z',o.hat);
+  if(o.crown) s+=crown(x,hy-hr*0.9,hr*2.1);
+  return s; }
+function horse(x,y,k,col){ col=col||P.white; var s='';
+  s+=lin(x-30*k,y-30*k,x-34*k,y,2.6,INK)+lin(x-18*k,y-26*k,x-18*k,y,2.6,INK)+lin(x+18*k,y-26*k,x+18*k,y,2.6,INK)+lin(x+30*k,y-30*k,x+34*k,y,2.6,INK);
+  s+=pth('M'+(x-38*k)+' '+(y-40*k)+' Q'+(x-52*k)+' '+(y-26*k)+' '+(x-44*k)+' '+(y-4*k),'none',2.4);
+  s+=ell(x,y-38*k,40*k,18*k,col);
+  s+=poly([[x+26*k,y-48*k],[x+46*k,y-76*k],[x+58*k,y-70*k],[x+40*k,y-36*k]],col);
+  s+=ell(x+56*k,y-72*k,12*k,7*k,col);
+  s+=pth('M'+(x+30*k)+' '+(y-50*k)+' Q'+(x+36*k)+' '+(y-70*k)+' '+(x+44*k)+' '+(y-78*k),'none',2.2);
+  return s; }
+function bg(sky,ground,hy){ return '<rect width="200" height="260" fill="'+sky+'"/>'+(ground?'<rect y="'+hy+'" width="200" height="'+(260-hy)+'" fill="'+ground+'"/>':'')+(ground?lin(0,hy,200,hy,1.2):''); }
+
+/* símbolos de los palos, centrados en 0,0 (aprox. ±46 de alto) */
+function simb(palo,k){ var s='';
+  if(palo==='bastos'){ s=lin(0,-46,0,46,5,INK)+lin(0,-46,0,46,3,P.brown)+pth('M0 -22 q-20 -2 -22 -20 q20 2 22 20',P.green)+pth('M0 -4 q20 -2 22 -20 q-20 2 -22 20',P.green)+pth('M0 16 q-18 -2 -20 -18 q18 2 20 18',P.green); }
+  else if(palo==='copas'){ s=pth('M-20 -34 h40 q0 30 -20 38 q-20 -8 -20 -38 z',P.gold)+pth('M-14 -22 q14 10 28 0','none',1.1)+rect(-3,4,6,24,P.gold)+ell(0,32,15,4.5,P.gold); }
+  else if(palo==='espadas'){ s=poly([[0,-46],[8,12],[0,18],[-8,12]],'#D9DDE3')+lin(0,-40,0,12,1,INK)+rect(-22,16,44,6,P.gold,2)+rect(-3,22,6,20,P.brown,1)+circ(0,45,4,P.gold); }
+  else { s=circ(0,0,32,P.gold)+circ(0,0,25,'none',1)+star(0,0,18,'none'); }
+  return '<g transform="scale('+k+')">'+s+'</g>'; }
+function en(x,y,k,palo){ return '<g transform="translate('+x+' '+y+')">'+simb(palo,k)+'</g>'; }
+
+var PIPS = { 2:[[100,70],[100,190]], 3:[[100,52],[100,130],[100,208]], 4:[[62,72],[138,72],[62,188],[138,188]], 5:[[62,72],[138,72],[100,130],[62,188],[138,188]],
+  6:[[62,56],[138,56],[62,130],[138,130],[62,204],[138,204]], 7:[[62,56],[138,56],[62,130],[138,130],[62,204],[138,204],[100,93]],
+  8:[[62,56],[138,56],[62,130],[138,130],[62,204],[138,204],[100,93],[100,167]], 9:[[56,52],[100,52],[144,52],[56,130],[100,130],[144,130],[56,208],[100,208],[144,208]],
+  10:[[62,42],[138,42],[62,100],[138,100],[62,158],[138,158],[62,216],[138,216],[100,71],[100,187]] };
+var FONDO = { bastos:['#F2D9A6','#C98466',190], copas:['#F3D5D8','#9FB7C9',190], espadas:['#D8D3E6','#B9B2AA',200], oros:['#EFE3B9','#9AA27F',195] };
+var ROBA = { bastos:'#C98466', copas:'#7C9CBF', espadas:'#9C93B8', oros:'#B08D3C' };
+
+function menor(c){ var p=c.grupo, f=FONDO[p], n=c.numero, s=bg(f[0],f[1],f[2]), r=ROBA[p];
+  if(n===1){ s+=cloud(100,235,1.5)+sunG(100,95,46,'#FBEFC7').replace(/fill="#E2B94F"/g,'fill="#FBEFC7"'); s+=en(100,110,1.7,p); }
+  else if(n<=10){ var k = n>=9 ? 0.52 : n>=7 ? 0.62 : 0.72; PIPS[n].forEach(function(q){ s+=en(q[0],q[1],k,p); }); }
+  else if(n===11){ s+=man(100,215,150,r,{hat:r,belt:P.gold}); s+=arm(88,120,60,150,r); s+=arm(112,120,138,100,r); s+=en(142,88,0.5,p); s+=pth('M96 72 q10 -34 24 -30','none',2); }
+  else if(n===12){ s+=horse(86,228,1.5,P.white); s+=man(104,160,92,r,{hat:'#D9DDE3',belt:P.gold}); s+=pth('M104 70 q-4 -24 8 -30','none',2.4); s+=arm(112,128,140,112,r); s+=en(148,96,0.5,p); }
+  else { s+=rect(54,40,92,200,'#8C6B55',10)+rect(66,56,68,180,'#A98466',8); s+=man(100,232,170,r,{crown:true,belt:P.gold}); s+=arm(88,138,58,176,r); s+=arm(112,138,142,112,r);
+    if(n===13){ s+=pth('M80 56 q20 -26 40 0','none',2); s+=en(150,96,0.55,p); } else { s+=lin(150,52,150,150,3,INK); s+=en(150,86,0.5,p); } }
+  return s; }
+
+var MAYOR = [
+ function(){ return bg(P.sky,null)+sunG(150,52,20)+poly([[0,190],[62,118],[118,190]],P.white)+poly([[70,190],[132,140],[200,190]],'#E9E4DA')+poly([[0,205],[124,205],[132,260],[0,260]],P.olive)+lin(0,205,124,205,1.2)+man(92,206,92,'#E6A15A',{hat:P.red,belt:P.brown})+lin(112,206,118,120,2.4)+circ(120,118,9,P.brown)+ell(52,206,16,8,P.white)+circ(36,198,5,P.white)+circ(160,222,5,P.white)+circ(172,226,4,P.rose); },
+ function(){ return bg(P.sky,P.olive,200)+pth('M100 52 C86 38 86 66 100 52 C114 38 114 66 100 52','none',2)+rect(52,172,96,14,P.brown)+lin(62,186,62,236,3)+lin(138,186,138,236,3)+man(100,172,118,P.white,{belt:P.gold,crown:false})+pth('M80 112 L120 112 L128 172 L72 172 Z',P.red)+arm(88,102,70,128,P.red)+arm(112,102,134,64,P.red)+lin(134,64,140,50,3,P.white)+en(66,166,0.2,'copas')+en(86,166,0.2,'oros')+en(114,166,0.2,'espadas')+en(134,166,0.2,'bastos')+circ(30,230,5,P.red)+circ(170,226,5,P.white)+circ(44,214,5,P.white); },
+ function(){ return bg('#CFD8E6',null)+rect(24,34,30,196,P.black)+rect(146,34,30,196,P.white)+rect(54,40,92,190,'#8FA9C4')+circ(76,70,7,P.red)+circ(100,56,7,P.red)+circ(124,70,7,P.red)+circ(76,100,7,P.red)+circ(124,100,7,P.red)+ell(100,236,36,8,'#B9B2AA')+man(100,232,150,'#5B7FA3',{crown:true,belt:P.white})+pth('M84 208 q-14 -18 0 -34 q-6 18 0 34',P.white)+rect(94,150,22,16,P.white,2); },
+ function(){ var s=bg('#CFE3D0','#E8D58A',170); for(var i=0;i<14;i++) s+=lin(10+i*14,172,10+i*14,232,2,'#C9A24D'); s+=rect(48,196,104,30,P.rose,8)+man(100,210,128,'#F3D5D8',{hair:'#C98466'}); for(var j=0;j<7;j++) s+=circ(78+j*7,70+Math.abs(3-j)*2,3.2,P.gold); s+=pth('M26 196 q-14 -2 -12 -18 q12 -8 12 4 q0 -12 12 -4 q2 16 -12 18',P.red)+lin(150,130,168,170,2.6)+circ(150,128,7,P.gold); return s; },
+ function(){ var s=bg('#F2D9A6',null)+poly([[0,150],[40,90],[90,150]],'#C98466')+poly([[70,150],[130,80],[200,150]],'#B5524A')+rect(54,70,92,170,P.brown,8)+circ(60,70,10,P.gold)+circ(140,70,10,P.gold)+man(100,232,160,P.red,{crown:true,belt:P.gold})+rect(70,160,60,30,'#8C6B55',3); s+=arm(88,110,62,150,P.red)+lin(62,150,58,70,3,INK)+circ(58,66,7,P.gold)+arm(112,110,138,134,P.red)+circ(142,136,9,P.gold)+pth('M100 190 q-20 20 0 40','none',1.2); return s; },
+ function(){ return bg('#E3D5B5',null)+rect(26,30,28,200,P.dgray)+rect(146,30,28,200,P.dgray)+pth('M26 30 h28 M146 30 h28','none',3)+man(100,226,150,P.red,{belt:P.gold})+rect(88,66,24,10,P.gold,2)+rect(90,56,20,10,P.gold,2)+rect(92,46,16,10,P.gold,2)+arm(88,112,66,140,P.red)+arm(112,112,134,100,P.red)+lin(138,50,138,200,3)+lin(128,70,148,70,3)+lin(130,88,146,88,3)+lin(132,106,144,106,3)+man(64,236,56,'#B5524A',{hair:'#8C6B55'})+man(138,236,56,'#7C9CBF',{hair:'#8C6B55'}); },
+ function(){ return bg('#CFE3EA','#9AA27F',200)+sunG(100,44,18)+ell(60,104,30,10,P.white)+ell(140,104,30,10,P.white)+poly([[100,70],[70,130],[130,130]],'#B9A3D3')+circ(100,64,9,P.skin)+pth('M70 70 q-26 20 -10 54 M130 70 q26 20 10 54','none',2.4)+pth('M62 122 q20 -10 76 0','none',1.2)+man(46,230,100,'#EBCBB0',{hair:'#C98466'})+man(154,230,106,P.red,{hair:'#8C6B55'})+poly([[84,200],[100,130],[116,200]],'#7E9468')+circ(100,120,18,P.green)+circ(94,116,3.5,P.red)+circ(108,124,3.5,P.red); },
+ function(){ var s=bg('#B8C3D3',null)+rect(14,150,26,60,P.gray)+rect(160,150,26,60,P.gray)+rect(56,52,88,24,P.blue)+lin(56,76,56,150,2)+lin(144,76,144,150,2); for(var i=0;i<6;i++) s+=star(66+i*14,64,4,P.white); s+=rect(56,150,88,70,'#D9DDE3',4)+rect(66,196,68,24,P.gold,3)+man(100,172,96,'#8B93A8',{crown:true,belt:P.gold})+circ(52,226,12,P.black)+circ(148,226,12,P.white)+lin(40,230,62,230,2)+lin(138,230,160,230,2); return s; },
+ function(){ return bg('#F2E2A8','#9AA27F',190)+poly([[0,190],[50,110],[100,190]],'#9FB7C9')+poly([[80,190],[150,100],[200,190]],'#B8C3D3')+pth('M80 42 C66 28 66 56 80 42 C94 28 94 56 80 42','none',2)+ell(112,214,54,24,P.orange)+circ(166,196,24,P.red)+circ(166,196,16,P.orange)+circ(172,194,3,INK)+man(72,232,128,P.white,{hair:'#E2B94F'})+arm(84,176,134,196,P.white); },
+ function(){ return bg('#B8C3D3','#F4F4F4',210)+poly([[0,210],[60,120],[120,210]],P.white)+poly([[90,210],[160,100],[200,210]],'#E6EAF0')+pth('M100 70 q-40 10 -44 80 l-6 74 l100 0 l-10 -74 q-6 -70 -40 -80 z','#8B93A8')+circ(100,84,13,P.skin)+pth('M82 84 q18 -34 36 0','#8B93A8')+lin(142,60,142,226,3.4,INK)+rect(124,112,22,26,P.gold,3)+star(135,125,8,P.white,6)+arm(110,140,128,128,'#8B93A8'); },
+ function(){ var s=bg('#BFD3E6',null)+circ(100,130,66,P.gold)+circ(100,130,24,P.cream)+circ(100,130,5,P.red); for(var i=0;i<8;i++){ var a=i*Math.PI/4; s+=lin(100+24*Math.cos(a),130+24*Math.sin(a),100+66*Math.cos(a),130+66*Math.sin(a),2.2,INK); } s+=circ(100,130,66,'none',2.6)+circ(100,130,42,'none',1.2)+circ(30,40,14,P.red)+circ(170,40,14,P.blue)+circ(30,220,14,P.green)+circ(170,220,14,P.gold)+pth('M16 160 q10 30 40 30 q-24 -14 -24 -40','none',3)+pth('M34 100 q20 -10 40 -4','none',2); return s; },
+ function(){ return bg('#C0594E',null)+rect(22,40,24,200,P.gray)+rect(154,40,24,200,P.gray)+rect(66,150,68,64,'#8C6B55',3)+man(100,226,150,P.red,{crown:true,belt:P.gold})+poly([[84,126],[116,126],[120,226],[80,226]],P.white)+arm(88,120,62,140,P.red)+arm(112,120,136,100,P.red)+lin(140,36,140,100,3,INK)+poly([[130,36],[150,36],[140,18]],'#D9DDE3')+lin(46,146,62,140,3)+lin(46,146,34,170,2)+lin(62,140,50,174,2)+ell(34,172,10,3,P.gold)+ell(50,176,10,3,P.gold); },
+ function(){ return bg('#CFE3EA',null)+rect(36,44,128,12,P.green)+rect(44,44,12,176,P.green)+rect(144,44,12,176,P.green)+lin(100,56,100,86,2.2)+'<g transform="rotate(180 100 130)">'+man(100,216,104,P.blue,{belt:P.gold,hair:'#E2B94F'})+'</g>'+circ(100,176,16,'none',2.4)+pth('M100 160 a16 16 0 0 1 0 32','none',2.4)+'<circle cx="100" cy="190" r="18" fill="#E2B94F" fill-opacity=".35" stroke="#C9A24D" stroke-width="2"/>'+lin(100,86,100,118,2.2)+poly([[0,240],[200,240],[200,260],[0,260]],P.olive); },
+ function(){ return bg('#EBDCC0','#B9B2AA',200)+rect(30,70,26,130,P.dgray)+rect(144,70,26,130,P.dgray)+ell(100,200,44,6,'#C98466')+ell(100,130,0,0,'none')+circ(100,198,34,P.gold)+poly([[0,200],[200,200],[200,260],[0,260]],'#9FB7C9')+sunG(100,198,24,P.gold).replace(/L[^"]*/g,function(m){return m;})+rect(72,200,56,40,'#9FB7C9')+horse(104,226,1.1,P.white)+man(100,168,76,P.black,{crown:false,hat:P.black})+lin(80,164,80,100,2.6)+poly([[80,100],[112,104],[112,128],[80,124]],P.black)+star(96,114,6,P.white)+man(60,246,50,P.skin,{}); },
+ function(){ var s=bg('#E3EEF2','#9AA27F',184)+ell(100,220,70,26,P.water)+poly([[130,184],[160,100],[190,184]],'#B8C3D3')+sunG(160,96,14)+man(100,214,150,P.white,{hair:'#E2B94F'})+poly([[60,60],[100,20],[140,60],[100,112]],'none'); s+=pth('M70 80 q-30 -10 -34 -40 q30 8 34 40',P.white)+pth('M130 80 q30 -10 34 -40 q-30 8 -34 40',P.white)+circ(100,44,18,'none',2.4)+en(60,124,0.34,'copas')+en(142,124,0.34,'copas')+pth('M64 136 q16 40 38 60 q22 -14 38 -60','none',2)+pth('M70 226 q6 -20 14 -4 M120 230 q8 -22 14 -4','none',1.6); return s; },
+ function(){ var s=bg('#3E3A4A',null)+rect(60,170,80,30,P.gray)+poly([[100,10],[110,36],[92,36]],'none'); s+=pth('M60 100 q-34 -30 -30 -70 q30 20 56 40 z',P.dgray)+pth('M140 100 q34 -30 30 -70 q-30 20 -56 40 z',P.dgray)+poly([[84,150],[116,150],[122,172],[78,172]],P.dgray)+circ(100,100,22,P.gray)+pth('M84 90 q-8 -22 4 -30 q2 14 8 20 M116 90 q8 -22 -4 -30 q-2 14 -8 20','none',2.6)+star(100,36,20,P.gold).replace(/<path/,'<path transform="rotate(180 100 36)"')+circ(94,98,3,P.red)+circ(106,98,3,P.red)+pth('M90 112 q10 8 20 0','none',1.8)+poly([[78,126],[122,126],[130,172],[70,172]],P.gray)+man(60,236,60,P.skin,{})+man(140,236,60,P.skin,{})+lin(66,200,92,176,1.8)+lin(134,200,108,176,1.8); return s; },
+ function(){ var s=bg('#3B3A5A',null)+rect(70,70,60,150,P.gray)+poly([[64,70],[136,70],[100,24]],P.gold)+rect(88,100,24,24,'#E9C86A')+rect(88,150,24,24,'#E9C86A')+pth('M150 16 L124 66 L142 66 L112 120','none',4.4).replace('fill="none"','fill="none"').replace(/stroke="#5d4a3f"/,'stroke="#F3D77A"'); for(var i=0;i<8;i++) s+=poly([[24+i*22,236],[30+i*22,206+(i%3)*6],[36+i*22,236]],i%2?P.orange:P.red); s+=man(30,160,50,P.red,{})+man(172,150,50,P.blue,{})+poly([[0,236],[200,236],[200,260],[0,260]],P.dgray); return s; },
+ function(){ var s=bg('#CFE0EE','#C9B79A',190)+star(100,56,28,P.gold,8); [[48,34],[152,34],[36,86],[164,86],[64,114],[136,114],[100,22]].forEach(function(q){ s+=star(q[0],q[1],9,P.gold); }); s+=ell(100,222,66,22,P.water)+man(86,214,100,P.skin,{hair:'#E2B94F'})+arm(80,160,66,190,P.skin)+arm(96,164,128,184,P.skin)+pth('M130 184 q10 20 0 30','none',1.8)+pth('M60 192 q-10 12 4 22','none',1.8)+rect(124,172,14,16,P.terra,3)+rect(54,184,14,16,P.terra,3)+rect(150,150,8,64,P.brown)+circ(154,138,22,P.green)+ell(154,128,6,4,P.red); return s; },
+ function(){ var s=bg('#2F3A5A',null)+circ(100,70,36,P.gold)+circ(114,70,30,'#2F3A5A')+lin(86,64,92,70,1.4)+lin(86,78,94,76,1.4)+pth('M82 56 q-6 -10 0 -18 M76 66 q-10 4 -12 12','none',1.6)+rect(10,110,30,100,P.gray)+rect(160,110,30,100,P.gray)+pth('M100 250 q-30 -20 0 -44 q30 -22 0 -50 q-12 -12 0 -26','none',10).replace(/stroke="#5d4a3f"/,'stroke="#F6EBD3"').replace('stroke-width="10"','stroke-width="14"')+ell(60,200,18,10,P.gray)+circ(78,196,7,P.gray)+ell(142,200,18,10,P.dgray)+circ(124,196,7,P.dgray)+poly([[0,226],[200,226],[200,260],[0,260]],'#7C9CBF')+ell(100,236,10,6,P.red); return s; },
+ function(){ var s=bg('#CFE3EA','#E8D58A',180)+sunG(100,66,36,P.gold)+circ(92,62,3,INK)+circ(108,62,3,INK)+pth('M92 78 q8 6 16 0','none',1.6)+rect(0,176,200,20,P.gray); [34,70,130,166].forEach(function(x){ s+=lin(x,176,x,130,2.4,P.green)+circ(x,124,12,P.gold)+circ(x,124,5,P.brown); }); s+=horse(98,244,1.5,P.white)+man(106,176,70,P.skin,{}); s+=lin(120,160,144,110,2.4)+poly([[144,110],[176,114],[172,134],[144,130]],P.red); return s; },
+ function(){ var s=bg('#CBCAD6',null)+poly([[0,190],[50,140],[100,190]],'#9FB7C9')+poly([[100,190],[150,130],[200,190]],'#B8C3D3')+cloud(60,62,1.2)+cloud(150,70,1.2)+man(100,90,70,P.white,{hair:'#E2B94F'})+pth('M70 60 q-30 -6 -36 -34 q30 4 36 34',P.white)+pth('M130 60 q30 -6 36 -34 q-30 4 -36 34',P.white)+poly([[120,50],[160,38],[160,66]],P.gold)+rect(132,70,40,26,P.white,2)+lin(152,72,152,94,1.6)+lin(142,82,162,82,1.6); [[40,226],[100,232],[160,226]].forEach(function(q){ s+=rect(q[0]-26,q[1]-10,52,22,P.gray,3)+man(q[0],q[1]-8,56,P.skin,{})+lin(q[0]-6,q[1]-52,q[0]-18,q[1]-76,2.4,P.skin)+lin(q[0]+6,q[1]-52,q[0]+18,q[1]-76,2.4,P.skin); }); return s; },
+ function(){ var s=bg('#F3E3A9',null)+ell(100,130,62,92,'none'); s+='<ellipse cx="100" cy="130" rx="62" ry="92" fill="none" stroke="#7E9468" stroke-width="12"/><ellipse cx="100" cy="130" rx="62" ry="92" fill="none" stroke="'+INK+'" stroke-width="1.2"/>'+rect(86,32,28,10,P.red,4)+rect(86,220,28,10,P.red,4)+man(100,200,104,'#B9A3D3',{hair:'#8C6B55'})+pth('M70 120 q30 -40 62 -6','none',3).replace(/stroke="#5d4a3f"/,'stroke="#E3A6B1"')+arm(88,120,66,106,'#B9A3D3')+arm(112,120,136,104,'#B9A3D3')+circ(24,24,12,P.gold)+circ(176,24,12,P.red)+circ(24,236,12,P.green)+circ(176,236,12,P.blue); return s; }
+];
+
+function arte(c){ return c.grupo==='arcano mayor' ? MAYOR[c.numero]() : menor(c); }
+
+function numero(c){
+  if (c.grupo==='arcano mayor') return ROMANOS[c.numero];
+  return c.numero<=10 ? ROMANOS[c.numero] : '';
+}
+function pintaFrente(c, inv){
+  var el=document.getElementById('inner');
+  el.className='inner'+(inv?' inv':'');
+  el.innerHTML='<div class="num">'+esc(numero(c))+'</div><svg class="art" viewBox="0 0 200 260" role="img" aria-label="'+esc(c.nombre)+'">'+arte(c)+'</svg><div class="nombre">'+esc(c.nombre)+'</div>';
+}
+function pintaResultado(c, inv, ya){
+  var txt = inv ? c.invertida : c.derecha;
+  document.getElementById('res').innerHTML =
+    '<div class="res"><div class="tag">'+(inv?'Invertida':'Tu carta de hoy')+'</div><h2>'+esc(c.nombre)+'</h2>'+
+    '<p>'+esc(cap(txt))+'.</p>'+(ya?'<p class="hoy">Ya sacaste tu carta hoy. Mañana habrá otra.</p>':'')+'</div>';
+}
+function pintaHistorial(){
+  var h = lee('mu-cartas') || [];
+  var box=document.getElementById('hist');
+  if(!h.length){ box.hidden=true; return; }
+  box.hidden=false;
+  document.getElementById('lista').innerHTML = h.slice(-7).reverse().map(function(x){
+    var c=CARTAS.filter(function(k){return k.id===x.id;})[0];
+    return '<li><span>'+esc(c.nombre)+(x.inv?' (invertida)':'')+'</span><span>'+esc(fmt(x.fecha))+'</span></li>';
+  }).join('');
+}
+function muestraHoy(animar){
+  var s = lee('mu-carta-hoy');
+  var card=document.getElementById('card'), btn=document.getElementById('btn');
+  if (s && s.fecha===hoy()){
+    var c=CARTAS.filter(function(k){return k.id===s.id;})[0];
+    pintaFrente(c, s.inv);
+    card.classList.add('flipped');
+    pintaResultado(c, s.inv, !animar);
+    btn.disabled=true; btn.textContent='Tu carta de hoy ya está sacada'; card.classList.remove('tap');
+  } else {
+    card.classList.add('tap');
+    card.classList.remove('flipped');
+    document.getElementById('res').innerHTML='';
+    btn.disabled=false; btn.textContent='Sacar mi carta del día';
+  }
+  pintaHistorial();
+}
+function sacar(){
+  var btn=document.getElementById('btn'); if(btn.disabled) return; btn.disabled=true; document.getElementById('card').classList.remove('tap');
+  var c=CARTAS[aleatorio(CARTAS.length)];
+  var inv = document.getElementById('inv').checked && aleatorio(2)===1;
+  var card=document.getElementById('card');
+  card.classList.add('shuffle'); document.getElementById('g1').classList.add('go'); document.getElementById('g2').classList.add('go');
+  setTimeout(function(){
+    card.classList.remove('shuffle'); document.getElementById('g1').classList.remove('go'); document.getElementById('g2').classList.remove('go');
+    pintaFrente(c, inv);
+    card.classList.add('flipped');
+    guarda('mu-carta-hoy',{fecha:hoy(),id:c.id,inv:inv});
+    var h=lee('mu-cartas')||[]; h.push({fecha:hoy(),id:c.id,inv:inv}); guarda('mu-cartas',h.slice(-365));
+    setTimeout(function(){ pintaResultado(c,inv,false); pintaHistorial(); btn.textContent='Tu carta de hoy ya está sacada'; }, 1000);
+  }, 1250);
+}
+document.getElementById('fecha').textContent = fmt(hoy());
+document.getElementById('btn').addEventListener('click', sacar);
+document.getElementById('card').addEventListener('click', sacar);
+document.getElementById('otra').addEventListener('click', function(){
+  borra('mu-carta-hoy');
+  var h=lee('mu-cartas')||[]; if(h.length && h[h.length-1].fecha===hoy()) h.pop(); guarda('mu-cartas',h);
+  muestraHoy(true);
+});
+muestraHoy(true);
+</script>
+</body>
+</html>
